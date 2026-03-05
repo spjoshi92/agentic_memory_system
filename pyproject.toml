@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-memory"
+version = "0.1.0"
+description = "Persistent episodic, semantic, and procedural memory for LangGraph agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Agentic Memory Contributors" }]
+keywords = ["langgraph", "langchain", "memory", "agents", "ai"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "langchain-core>=0.3.0",
+    "langgraph>=0.2.0",
+    "sentence-transformers>=3.0.0",
+    "sqlalchemy>=2.0.0",
+    "typer[all]>=0.12.0",
+    "rich>=13.0.0",
+    "numpy>=1.26.0",
+    "sqlalchemy>=2.0.0",
+    "python-dateutil>=2.9.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg2-binary>=2.9.0",
+    "pgvector>=0.3.0",
+]
+chromadb = [
+    "chromadb>=0.5.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+]
+
+[project.scripts]
+memory-cli = "agentic_memory.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agentic_memory*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

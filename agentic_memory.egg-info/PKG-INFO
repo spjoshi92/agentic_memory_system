@@ -1,0 +1,148 @@
+Metadata-Version: 2.4
+Name: agentic-memory
+Version: 0.1.0
+Summary: Persistent episodic, semantic, and procedural memory for LangGraph agents
+Author: Agentic Memory Contributors
+License: MIT
+Keywords: langgraph,langchain,memory,agents,ai
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Developers
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: langchain-core>=0.3.0
+Requires-Dist: langgraph>=0.2.0
+Requires-Dist: sentence-transformers>=3.0.0
+Requires-Dist: sqlalchemy>=2.0.0
+Requires-Dist: typer[all]>=0.12.0
+Requires-Dist: rich>=13.0.0
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: sqlalchemy>=2.0.0
+Requires-Dist: python-dateutil>=2.9.0
+Provides-Extra: postgres
+Requires-Dist: psycopg2-binary>=2.9.0; extra == "postgres"
+Requires-Dist: pgvector>=0.3.0; extra == "postgres"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23.0; extra == "dev"
+Requires-Dist: pytest-cov>=5.0.0; extra == "dev"
+
+# Agentic Memory System
+
+> Persistent episodic, semantic, and procedural memory for LangGraph agents — in one library.
+
+## Why?
+
+LangGraph agents forget everything after each run. This library fixes that by giving your agent three types of persistent memory that work automatically.
+
+## Installation
+
+```bash
+pip install agentic-memory
+
+# With PostgreSQL / pgvector support
+pip install "agentic-memory[postgres]"
+```
+
+## Quick Start
+
+```python
+from agentic_memory import MemoryManager
+
+memory = MemoryManager(
+    episodic_backend="sqlite",
+    semantic_backend="chromadb",
+    procedural_backend="sqlite",
+)
+
+# Wrap your existing LangGraph agent — no other code changes needed
+my_agent = memory.wrap(my_agent)
+
+# Run normally — memory works automatically
+result = my_agent.invoke({"input": "Summarize the sales report"})
+```
+
+## Memory Types
+
+| Type | What it remembers | Example |
+|------|-------------------|---------|
+| **Episodic** | Past runs (input → output) | "I did this task 2 days ago, here's what I did" |
+| **Semantic** | Facts & knowledge | "User prefers Python scripts" |
+| **Procedural** | Step-by-step tool sequences | "Fixed this error type in 4 steps before" |
+
+## Manual API
+
+```python
+# Inject a fact manually
+memory.learn("User prefers concise responses")
+
+# Fetch context before a run
+context = memory.before_run("Debug the API error")
+
+# Save memories after a run
+memory.after_run(input, output, steps_taken)
+
+# Search across all memory types
+results = memory.search("authentication bug")
+
+# Delete a specific memory
+memory.forget("abc-123", memory_type="episodic")
+
+# Wipe everything
+memory.clear_all()
+```
+
+## CLI
+
+```bash
+# List memories
+memory-cli list
+memory-cli list --type semantic --limit 20
+
+# Search
+memory-cli search "authentication bug"
+
+# Delete
+memory-cli delete <memory_id> --type episodic
+
+# Stats
+memory-cli stats
+# 42 episodic | 128 semantic | 15 procedural
+```
+
+## Backends
+
+| Memory | Backends |
+|--------|---------|
+| Episodic | `sqlite` (default), `postgresql` |
+| Semantic | `chromadb` (default), `pgvector` |
+| Procedural | `sqlite` (default), `postgresql` |
+
+## Configuration
+
+```python
+# SQLite (default, no setup needed)
+memory = MemoryManager(
+    episodic_backend="sqlite",
+    semantic_backend="chromadb",
+    procedural_backend="sqlite",
+    db_path="./memory.db",
+    chroma_path="./chroma_db",
+)
+
+# PostgreSQL + pgvector
+memory = MemoryManager(
+    episodic_backend="postgresql",
+    semantic_backend="pgvector",
+    procedural_backend="postgresql",
+    connection_string="postgresql://user:pass@localhost:5432/mydb",
+)
+```
+
+## License
+
+MIT
